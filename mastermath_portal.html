@@ -1,0 +1,2001 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MasterMath — Learning Portal</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;800;900&family=Nunito:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* ══════════════════════════════════════
+   PALETTE
+   #101935 — Navy (bg, primary dark)
+   #537d8d — Slate Blue (mid-tone accent)
+   #134611 — Forest Green (success, CTA)
+   #bacdb0 — Sage (light surface, soft)
+   #af9bb6 — Dusty Lavender (highlights)
+══════════════════════════════════════ */
+:root {
+  --navy:    #101935;
+  --slate:   #537d8d;
+  --forest:  #134611;
+  --sage:    #bacdb0;
+  --lavender:#af9bb6;
+
+  --navy-light: #1a2847;
+  --navy-mid:   #1e3055;
+  --slate-light:#6a97a8;
+  --forest-light:#1d6617;
+  --sage-dark:  #8fa88a;
+  --lavender-light:#c8b8d0;
+
+  --text-on-navy: #e8eef5;
+  --text-muted:   #8aa4b8;
+  --text-dim:     #4a6070;
+  --border:       rgba(83,125,141,0.2);
+  --border-bright:rgba(83,125,141,0.45);
+
+  --radius-sm: 8px;
+  --radius:    14px;
+  --radius-lg: 20px;
+
+  --font-display: 'Playfair Display', Georgia, serif;
+  --font-body:    'Nunito', sans-serif;
+  --font-mono:    'JetBrains Mono', monospace;
+
+  --shadow-sm: 0 2px 8px rgba(16,25,53,0.25);
+  --shadow:    0 4px 20px rgba(16,25,53,0.35);
+  --shadow-lg: 0 12px 40px rgba(16,25,53,0.45);
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+
+body {
+  background: var(--navy);
+  color: var(--text-on-navy);
+  font-family: var(--font-body);
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* subtle dot grid */
+body::before {
+  content:'';
+  position:fixed;
+  inset:0;
+  background-image: radial-gradient(circle, rgba(83,125,141,0.12) 1px, transparent 1px);
+  background-size: 32px 32px;
+  pointer-events:none;
+  z-index:0;
+}
+
+/* ─── LAYOUT ─── */
+#app { display:flex; min-height:100vh; position:relative; z-index:1; }
+
+/* ─── SIDEBAR ─── */
+#sidebar {
+  width: 270px;
+  min-height: 100vh;
+  background: var(--navy-light);
+  border-right: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  overflow-y: auto;
+  flex-shrink: 0;
+  transition: width 0.3s;
+}
+
+.logo-wrap {
+  padding: 28px 22px 22px;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.logo-hex {
+  width: 44px; height: 44px;
+  background: linear-gradient(135deg, var(--forest), var(--forest-light));
+  clip-path: polygon(50% 0%,100% 25%,100% 75%,50% 100%,0% 75%,0% 25%);
+  display: flex; align-items: center; justify-content: center;
+  font-family: var(--font-display);
+  font-size: 20px; font-weight: 900;
+  color: var(--sage);
+  margin-bottom: 8px;
+}
+
+.logo-name {
+  font-family: var(--font-display);
+  font-size: 22px; font-weight: 900;
+  letter-spacing: -0.5px;
+  color: var(--text-on-navy);
+}
+
+.logo-name em { color: var(--sage); font-style: normal; }
+.logo-sub {
+  font-size: 11px;
+  color: var(--text-muted);
+  letter-spacing: 0.5px;
+}
+
+.nav-sect-label {
+  font-family: var(--font-mono);
+  font-size: 9px;
+  letter-spacing: 2.5px;
+  text-transform: uppercase;
+  color: var(--text-dim);
+  padding: 20px 22px 6px;
+}
+
+.nav-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 11px 22px;
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text-muted);
+  transition: all 0.15s;
+  border-left: 3px solid transparent;
+  position: relative;
+}
+
+.nav-item:hover { color: var(--text-on-navy); background: rgba(83,125,141,0.08); }
+.nav-item.active {
+  color: var(--sage);
+  background: rgba(186,205,176,0.08);
+  border-left-color: var(--sage);
+}
+
+.nav-icon { font-size: 15px; width: 20px; text-align: center; flex-shrink: 0; }
+
+.nav-dot {
+  width: 7px; height: 7px; border-radius: 50%;
+  margin-left: auto; flex-shrink: 0;
+}
+
+.sidebar-footer {
+  margin-top: auto;
+  padding: 16px;
+  border-top: 1px solid var(--border);
+}
+
+.admin-toggle {
+  width: 100%;
+  padding: 10px 14px;
+  background: rgba(175,155,182,0.1);
+  border: 1px solid rgba(175,155,182,0.25);
+  border-radius: var(--radius-sm);
+  color: var(--lavender);
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 1.5px;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+.admin-toggle:hover { background: rgba(175,155,182,0.2); }
+
+/* ─── MAIN ─── */
+#main { flex:1; overflow-y:auto; min-height:100vh; }
+
+/* ─── PAGES ─── */
+.page { display:none; }
+.page.active { display:block; }
+
+/* ─── HERO / HOME ─── */
+.home-hero {
+  background: linear-gradient(135deg, var(--navy-mid) 0%, var(--navy-light) 60%, rgba(19,70,17,0.2) 100%);
+  border-bottom: 1px solid var(--border);
+  padding: 56px 48px 48px;
+  position: relative;
+  overflow: hidden;
+}
+
+.home-hero::after {
+  content: '∑';
+  position: absolute;
+  right: 48px; top: 20px;
+  font-family: var(--font-display);
+  font-size: 180px; font-weight: 900;
+  color: rgba(83,125,141,0.07);
+  line-height: 1;
+  pointer-events: none;
+  user-select: none;
+}
+
+.hero-eyebrow {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  color: var(--sage);
+  margin-bottom: 10px;
+}
+
+.hero-title {
+  font-family: var(--font-display);
+  font-size: 52px; font-weight: 900;
+  line-height: 1.0;
+  letter-spacing: -1px;
+  color: var(--text-on-navy);
+  margin-bottom: 16px;
+}
+
+.hero-title span { color: var(--sage); }
+
+.hero-desc {
+  font-size: 15px;
+  color: var(--text-muted);
+  max-width: 560px;
+  line-height: 1.65;
+  margin-bottom: 28px;
+}
+
+.hero-cta-row { display: flex; gap: 12px; flex-wrap: wrap; }
+
+.cta-card {
+  background: rgba(83,125,141,0.12);
+  border: 1px solid rgba(83,125,141,0.3);
+  border-radius: var(--radius);
+  padding: 14px 22px;
+  cursor: pointer;
+  transition: all 0.2s;
+  display: flex; align-items: center; gap: 10px;
+  font-size: 14px; font-weight: 700;
+}
+
+.cta-card:hover { background: rgba(83,125,141,0.22); transform: translateY(-2px); }
+.cta-card.green {
+  background: rgba(19,70,17,0.25);
+  border-color: rgba(19,70,17,0.5);
+  color: var(--sage);
+}
+.cta-card.green:hover { background: rgba(19,70,17,0.4); }
+
+/* ─── HOME BODY ─── */
+.home-body { padding: 40px 48px; }
+
+.section-heading {
+  font-family: var(--font-display);
+  font-size: 24px; font-weight: 800;
+  color: var(--text-on-navy);
+  margin-bottom: 20px;
+  display: flex; align-items: center; gap: 12px;
+}
+
+.section-heading::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(90deg, var(--border-bright), transparent);
+}
+
+/* ─── CARD GRID ─── */
+.card-grid { display:grid; grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); gap:18px; margin-bottom:40px; }
+
+.class-card {
+  background: var(--navy-light);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+  cursor: pointer;
+  transition: all 0.2s;
+  box-shadow: var(--shadow-sm);
+}
+
+.class-card:hover { border-color: var(--border-bright); transform: translateY(-3px); box-shadow: var(--shadow); }
+
+.class-card-top {
+  padding: 22px 22px 16px;
+  position: relative;
+}
+
+.class-stripe {
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 4px;
+}
+
+.class-icon {
+  width: 46px; height: 46px;
+  border-radius: 12px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 22px;
+  margin-bottom: 14px;
+  font-family: var(--font-mono);
+  font-weight: 600;
+}
+
+.class-name {
+  font-family: var(--font-display);
+  font-size: 17px; font-weight: 800;
+  color: var(--text-on-navy);
+  margin-bottom: 5px;
+}
+
+.class-code {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 1.5px;
+  color: var(--text-dim);
+  text-transform: uppercase;
+  margin-bottom: 8px;
+}
+
+.class-desc { font-size: 13px; color: var(--text-muted); line-height: 1.5; }
+
+.class-card-bottom {
+  padding: 12px 22px;
+  background: rgba(0,0,0,0.15);
+  border-top: 1px solid var(--border);
+  display: flex; align-items: center;
+  gap: 16px;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: var(--text-dim);
+  letter-spacing: 1px;
+}
+
+.class-stat em { color: var(--sage-dark); font-style: normal; font-weight: 700; }
+
+/* ─── ANNOUNCEMENT STRIP ─── */
+.ann-list { display:flex; flex-direction:column; gap:10px; margin-bottom:32px; }
+.ann-item {
+  background: var(--navy-light);
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--slate);
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+  padding: 14px 18px;
+  display: flex; gap: 14px;
+}
+.ann-icon { font-size: 18px; flex-shrink: 0; }
+.ann-title { font-size: 14px; font-weight: 700; color: var(--text-on-navy); margin-bottom: 3px; }
+.ann-body { font-size: 13px; color: var(--text-muted); line-height: 1.5; }
+.ann-date { font-family: var(--font-mono); font-size: 9px; color: var(--text-dim); margin-top:4px; letter-spacing:1px; }
+
+/* ─── CLASS PAGE ─── */
+.page-header {
+  background: linear-gradient(135deg, var(--navy-mid), var(--navy-light));
+  border-bottom: 1px solid var(--border);
+  padding: 40px 48px 32px;
+}
+
+.breadcrumb {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 2px;
+  color: var(--text-dim);
+  cursor: pointer;
+  text-transform: uppercase;
+  margin-bottom: 10px;
+  display: inline-flex; align-items: center; gap: 6px;
+}
+.breadcrumb:hover { color: var(--sage); }
+
+.page-title {
+  font-family: var(--font-display);
+  font-size: 38px; font-weight: 900;
+  letter-spacing: -0.5px;
+  margin-bottom: 8px;
+}
+
+.page-desc { font-size: 14px; color: var(--text-muted); }
+
+.page-body { padding: 36px 48px; }
+
+/* ─── UNIT CARDS ─── */
+.unit-card {
+  background: var(--navy-light);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 22px 26px;
+  cursor: pointer;
+  transition: all 0.2s;
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  margin-bottom: 12px;
+}
+
+.unit-card:hover { border-color: var(--border-bright); transform: translateX(4px); background: var(--navy-mid); }
+
+.unit-num {
+  font-family: var(--font-display);
+  font-size: 28px; font-weight: 900;
+  color: var(--border-bright);
+  min-width: 44px;
+  text-align: center;
+  line-height: 1;
+}
+
+.unit-info { flex: 1; }
+.unit-name { font-family: var(--font-display); font-size: 18px; font-weight: 800; margin-bottom: 4px; }
+.unit-desc-text { font-size: 13px; color: var(--text-muted); }
+
+.unit-chips { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
+.chip {
+  padding: 3px 10px;
+  border-radius: 99px;
+  font-family: var(--font-mono);
+  font-size: 9px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  border: 1px solid;
+}
+.chip-notes   { background:rgba(83,125,141,0.12);  color: var(--slate-light);   border-color: rgba(83,125,141,0.3); }
+.chip-video   { background:rgba(175,155,182,0.12); color: var(--lavender-light);border-color: rgba(175,155,182,0.3); }
+.chip-guide   { background:rgba(186,205,176,0.12); color: var(--sage);          border-color: rgba(186,205,176,0.3); }
+.chip-practice{ background:rgba(19,70,17,0.15);    color: #7ec97a;              border-color: rgba(19,70,17,0.3); }
+
+.unit-arrow { font-size: 18px; color: var(--text-dim); transition: transform 0.2s; }
+.unit-card:hover .unit-arrow { transform: translateX(4px); color: var(--sage); }
+
+/* ─── UNIT PAGE ─── */
+.unit-header {
+  padding: 40px 48px 28px;
+  background: linear-gradient(135deg, var(--navy-mid), var(--navy-light));
+  border-bottom: 1px solid var(--border);
+}
+
+.unit-header-row { display: flex; align-items: flex-start; gap: 20px; }
+.unit-header-icon {
+  width: 60px; height: 60px;
+  border-radius: 16px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 28px;
+  flex-shrink: 0;
+  background: rgba(83,125,141,0.18);
+  border: 1px solid var(--border);
+}
+
+/* ─── RESOURCE TABS ─── */
+.tab-bar {
+  display: flex;
+  gap: 0;
+  border-bottom: 1px solid var(--border);
+  padding: 0 48px;
+  background: rgba(16,25,53,0.5);
+}
+
+.tab {
+  padding: 14px 20px;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: var(--text-dim);
+  cursor: pointer;
+  border-bottom: 2px solid transparent;
+  transition: all 0.15s;
+  margin-bottom: -1px;
+  white-space: nowrap;
+}
+
+.tab:hover { color: var(--text-muted); }
+.tab.active { color: var(--sage); border-bottom-color: var(--sage); }
+
+/* ─── RESOURCE CONTENT ─── */
+.resource-area { padding: 36px 48px; }
+
+/* ─── NOTES VIEW ─── */
+.notes-content {
+  background: var(--navy-light);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 36px 40px;
+  max-width: 760px;
+  line-height: 1.8;
+  font-size: 15px;
+  color: rgba(232,238,245,0.85);
+}
+
+.notes-content h2 {
+  font-family: var(--font-display);
+  font-size: 22px; font-weight: 800;
+  color: var(--text-on-navy);
+  margin: 28px 0 12px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--border);
+}
+.notes-content h2:first-child { margin-top: 0; }
+
+.notes-content h3 {
+  font-family: var(--font-display);
+  font-size: 17px; font-weight: 700;
+  color: var(--sage);
+  margin: 20px 0 8px;
+}
+
+.notes-content p { margin-bottom: 14px; }
+.notes-content ul, .notes-content ol { padding-left: 24px; margin-bottom: 14px; }
+.notes-content li { margin-bottom: 8px; }
+
+.math-block {
+  background: rgba(16,25,53,0.7);
+  border-left: 3px solid var(--slate);
+  padding: 14px 18px;
+  border-radius: 0 8px 8px 0;
+  font-family: var(--font-mono);
+  font-size: 13px;
+  color: var(--sage);
+  margin: 16px 0;
+  overflow-x: auto;
+}
+
+.key-box {
+  background: rgba(186,205,176,0.07);
+  border: 1px solid rgba(186,205,176,0.2);
+  border-radius: var(--radius-sm);
+  padding: 16px 20px;
+  margin: 18px 0;
+}
+
+.key-box-label {
+  font-family: var(--font-mono);
+  font-size: 9px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--sage);
+  margin-bottom: 8px;
+}
+
+/* ─── VIDEO VIEW ─── */
+.video-list { display: flex; flex-direction: column; gap: 14px; max-width: 720px; }
+
+.video-item {
+  background: var(--navy-light);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 18px 22px;
+  display: flex; align-items: center; gap: 18px;
+  transition: all 0.2s;
+  text-decoration: none;
+}
+
+.video-item:hover { border-color: var(--lavender); transform: translateX(4px); }
+
+.video-thumb {
+  width: 52px; height: 52px;
+  border-radius: 10px;
+  background: rgba(175,155,182,0.15);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 24px;
+  flex-shrink: 0;
+  border: 1px solid rgba(175,155,182,0.2);
+}
+
+.video-info { flex: 1; }
+.video-title { font-size: 15px; font-weight: 700; color: var(--text-on-navy); margin-bottom: 4px; }
+.video-sub { font-size: 12px; color: var(--text-muted); }
+.video-link-icon { font-size: 18px; color: var(--text-dim); }
+
+/* ─── STUDY GUIDE / PRACTICE VIEW ─── */
+.guide-content {
+  background: var(--navy-light);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 36px 40px;
+  max-width: 760px;
+}
+
+/* ─── GAMES PAGE ─── */
+.games-hero {
+  background: linear-gradient(135deg, rgba(19,70,17,0.3), var(--navy-light));
+  border-bottom: 1px solid var(--border);
+  padding: 48px;
+}
+
+.games-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 18px; padding: 36px 48px; }
+
+.game-card {
+  background: var(--navy-light);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 24px;
+  cursor: pointer;
+  transition: all 0.2s;
+  display: flex; flex-direction: column; gap: 12px;
+}
+
+.game-card:hover { border-color: var(--sage-dark); transform: translateY(-3px); box-shadow: var(--shadow); }
+
+.game-icon {
+  width: 52px; height: 52px;
+  border-radius: 14px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 26px;
+}
+
+.game-title { font-family: var(--font-display); font-size: 18px; font-weight: 800; }
+.game-desc { font-size: 13px; color: var(--text-muted); line-height: 1.5; }
+
+.game-badge {
+  align-self: flex-start;
+  padding: 3px 10px;
+  border-radius: 99px;
+  font-family: var(--font-mono);
+  font-size: 9px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+
+.badge-easy   { background: rgba(186,205,176,0.15); color: var(--sage); border: 1px solid rgba(186,205,176,0.3); }
+.badge-medium { background: rgba(83,125,141,0.15);  color: var(--slate-light); border: 1px solid rgba(83,125,141,0.3); }
+.badge-hard   { background: rgba(175,155,182,0.15); color: var(--lavender-light); border: 1px solid rgba(175,155,182,0.3); }
+
+/* ─── GAME MODAL ─── */
+#game-overlay {
+  display: none;
+  position: fixed; inset: 0;
+  background: rgba(10,15,28,0.92);
+  z-index: 1000;
+  backdrop-filter: blur(10px);
+  align-items: center; justify-content: center;
+}
+#game-overlay.open { display: flex; }
+
+#game-modal {
+  background: var(--navy-light);
+  border: 1px solid var(--border-bright);
+  border-radius: var(--radius-lg);
+  width: 92vw; max-width: 640px;
+  max-height: 88vh;
+  display: flex; flex-direction: column;
+  overflow: hidden;
+  animation: popIn 0.25s ease;
+  box-shadow: var(--shadow-lg);
+}
+
+@keyframes popIn {
+  from { opacity:0; transform: scale(0.92) translateY(16px); }
+  to { opacity:1; transform: none; }
+}
+
+.game-modal-header {
+  padding: 20px 24px;
+  border-bottom: 1px solid var(--border);
+  display: flex; align-items: center; gap: 12px;
+}
+
+.game-modal-body {
+  padding: 28px;
+  flex: 1;
+  overflow-y: auto;
+  display: flex; flex-direction: column; gap: 20px;
+}
+
+.game-close {
+  margin-left: auto;
+  background: none; border: none;
+  color: var(--text-muted);
+  font-size: 22px; cursor: pointer;
+  transition: color 0.15s;
+  line-height:1;
+}
+.game-close:hover { color: var(--text-on-navy); }
+
+/* SHARED GAME STYLES */
+.game-question {
+  font-family: var(--font-display);
+  font-size: 38px; font-weight: 900;
+  text-align: center;
+  color: var(--text-on-navy);
+  background: rgba(16,25,53,0.5);
+  border-radius: var(--radius);
+  padding: 28px;
+  border: 1px solid var(--border);
+  letter-spacing: -1px;
+}
+
+.game-input {
+  background: var(--navy);
+  border: 2px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 14px 18px;
+  color: var(--text-on-navy);
+  font-family: var(--font-mono);
+  font-size: 22px;
+  width: 100%;
+  text-align: center;
+  outline: none;
+  transition: border-color 0.2s;
+}
+.game-input:focus { border-color: var(--slate); }
+.game-input.correct { border-color: var(--forest-light); background: rgba(19,70,17,0.15); }
+.game-input.wrong   { border-color: #b94a4a; background: rgba(185,74,74,0.1); }
+
+.game-feedback {
+  text-align: center;
+  font-family: var(--font-display);
+  font-size: 20px; font-weight: 700;
+  min-height: 32px;
+}
+.game-feedback.win  { color: var(--sage); }
+.game-feedback.lose { color: #e07070; }
+
+.game-score-row {
+  display: flex; justify-content: space-between; align-items: center;
+  font-family: var(--font-mono); font-size: 11px;
+  color: var(--text-dim);
+  letter-spacing: 1px;
+  background: rgba(16,25,53,0.4);
+  padding: 10px 16px;
+  border-radius: var(--radius-sm);
+}
+.game-score-val { font-size: 18px; font-weight: 700; font-family: var(--font-display); color: var(--sage); }
+
+.btn {
+  padding: 12px 24px;
+  border-radius: var(--radius-sm);
+  font-family: var(--font-mono);
+  font-size: 11px; letter-spacing: 1.5px;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: all 0.2s;
+  border: none; font-weight: 700;
+}
+
+.btn-green {
+  background: var(--forest);
+  color: var(--sage);
+}
+.btn-green:hover { background: var(--forest-light); transform: translateY(-1px); }
+
+.btn-slate {
+  background: rgba(83,125,141,0.18);
+  color: var(--slate-light);
+  border: 1px solid rgba(83,125,141,0.3);
+}
+.btn-slate:hover { background: rgba(83,125,141,0.3); }
+
+.btn-row { display: flex; gap: 10px; justify-content: center; }
+
+/* TIMER BAR */
+.timer-bar-wrap {
+  background: rgba(16,25,53,0.5);
+  border-radius: 99px;
+  height: 6px;
+  overflow: hidden;
+}
+.timer-bar-fill {
+  height: 100%;
+  border-radius: 99px;
+  background: linear-gradient(90deg, var(--forest-light), var(--sage));
+  transition: width 0.1s linear;
+}
+
+/* RADICAL GAME */
+.radical-chain {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-height: 180px;
+  overflow-y: auto;
+  padding: 4px;
+}
+.radical-history-item {
+  display: flex; justify-content: space-between;
+  font-family: var(--font-mono); font-size: 12px;
+  padding: 6px 10px;
+  border-radius: 6px;
+  background: rgba(16,25,53,0.4);
+}
+.rh-correct { color: var(--sage); }
+.rh-wrong   { color: #e07070; }
+
+/* FRACTION GAME */
+.fraction-display {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+.frac-num, .frac-den { font-family: var(--font-display); font-size: 34px; font-weight: 900; line-height: 1; }
+.frac-line { width: 60px; height: 3px; background: var(--text-on-navy); border-radius: 2px; }
+.fraction-answer-row { display: flex; align-items: center; gap: 10px; justify-content: center; }
+.fraction-answer-row .frac-sep { font-family: var(--font-display); font-size: 28px; }
+
+/* ─── ADMIN PAGE ─── */
+.admin-area { padding: 36px 48px; }
+.admin-section { background: var(--navy-light); border: 1px solid var(--border); border-radius: var(--radius); padding: 28px; margin-bottom: 22px; }
+.admin-section-title { font-family: var(--font-display); font-size: 18px; font-weight: 800; margin-bottom: 20px; color: var(--text-on-navy); }
+
+.form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 16px; }
+.form-grid.full { grid-template-columns: 1fr; }
+.form-group { display: flex; flex-direction: column; gap: 6px; }
+
+.form-label {
+  font-family: var(--font-mono); font-size: 9px;
+  letter-spacing: 2px; text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.form-input, .form-select, .form-textarea {
+  background: var(--navy);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 10px 14px;
+  color: var(--text-on-navy);
+  font-family: var(--font-body);
+  font-size: 14px;
+  outline: none;
+  transition: border-color 0.15s;
+  width: 100%;
+}
+.form-input:focus, .form-select:focus, .form-textarea:focus { border-color: var(--slate); }
+.form-textarea { min-height: 120px; resize: vertical; }
+
+.admin-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.admin-table th {
+  font-family: var(--font-mono); font-size: 9px;
+  letter-spacing: 2px; text-transform: uppercase;
+  color: var(--text-dim);
+  padding: 10px 14px;
+  text-align: left;
+  border-bottom: 1px solid var(--border);
+}
+.admin-table td {
+  padding: 12px 14px;
+  border-bottom: 1px solid var(--border);
+  color: var(--text-muted);
+  vertical-align: middle;
+}
+.admin-table tr:last-child td { border-bottom: none; }
+.admin-table tr:hover td { background: rgba(83,125,141,0.05); }
+
+.btn-danger {
+  padding: 5px 12px;
+  background: rgba(185,74,74,0.1);
+  border: 1px solid rgba(185,74,74,0.25);
+  border-radius: 6px;
+  color: #e07070;
+  font-family: var(--font-mono);
+  font-size: 9px; letter-spacing: 1px;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+.btn-danger:hover { background: rgba(185,74,74,0.22); }
+
+/* ─── ABOUT ─── */
+.about-area { padding: 48px; max-width: 800px; }
+.about-block { background: var(--navy-light); border: 1px solid var(--border); border-radius: var(--radius); padding: 32px 36px; margin-bottom: 20px; }
+.about-block h2 { font-family: var(--font-display); font-size: 22px; font-weight: 800; margin-bottom: 14px; color: var(--sage); }
+.about-block p { font-size: 14px; color: var(--text-muted); line-height: 1.75; margin-bottom: 12px; }
+.about-block ul { padding-left: 20px; }
+.about-block li { font-size: 14px; color: var(--text-muted); margin-bottom: 8px; line-height: 1.6; }
+
+/* ─── TOAST ─── */
+#toast {
+  position: fixed;
+  bottom: 24px; right: 24px;
+  background: var(--navy-light);
+  border: 1px solid var(--border-bright);
+  border-radius: var(--radius-sm);
+  padding: 12px 20px;
+  font-size: 13px;
+  color: var(--text-on-navy);
+  z-index: 9999;
+  transform: translateY(80px);
+  opacity: 0;
+  transition: all 0.3s;
+  box-shadow: var(--shadow);
+  font-weight: 600;
+  display: flex; align-items: center; gap: 8px;
+}
+#toast.show { transform: none; opacity: 1; }
+
+/* ─── SCROLLBAR ─── */
+::-webkit-scrollbar { width: 5px; height: 5px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--border); border-radius: 99px; }
+
+/* ─── ANIMATIONS ─── */
+@keyframes fadeUp {
+  from { opacity:0; transform: translateY(20px); }
+  to   { opacity:1; transform: none; }
+}
+.anim { animation: fadeUp 0.4s ease both; }
+.anim-d1 { animation-delay: 0.05s; }
+.anim-d2 { animation-delay: 0.1s; }
+.anim-d3 { animation-delay: 0.15s; }
+.anim-d4 { animation-delay: 0.2s; }
+
+/* ─── COLOR HELPERS ─── */
+.c-sage { color: var(--sage); }
+.c-slate { color: var(--slate-light); }
+.c-lavender { color: var(--lavender-light); }
+.c-forest { color: #7ec97a; }
+
+/* ─── EMPTY STATE ─── */
+.empty {
+  text-align: center;
+  padding: 60px 20px;
+  color: var(--text-dim);
+}
+.empty .ei { font-size: 42px; margin-bottom: 12px; }
+.empty .et { font-family: var(--font-display); font-size: 20px; font-weight: 700; color: var(--text-muted); margin-bottom: 6px; }
+.empty .es { font-size: 13px; }
+
+/* ─── RESPONSIVE ─── */
+@media (max-width: 768px) {
+  #sidebar { width: 220px; }
+  .home-hero, .page-header, .page-body, .resource-area, .admin-area, .games-grid, .home-body { padding-left: 24px; padding-right: 24px; }
+  .hero-title { font-size: 36px; }
+  .tab-bar { padding: 0 24px; overflow-x: auto; }
+  .form-grid { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+<div id="app">
+
+<!-- ═══ SIDEBAR ═══ -->
+<nav id="sidebar">
+  <div class="logo-wrap">
+    <div class="logo-hex">∑</div>
+    <div class="logo-name">Master<em>Math</em></div>
+    <div class="logo-sub">Open Learning Portal · All Are Welcome</div>
+  </div>
+
+  <div class="nav-sect-label">Main</div>
+  <div class="nav-item active" id="nav-home" onclick="navigate('home')">
+    <span class="nav-icon">◈</span> Home
+  </div>
+  <div class="nav-item" id="nav-games" onclick="navigate('games')">
+    <span class="nav-icon">🎮</span> Math Games
+  </div>
+  <div class="nav-item" id="nav-about" onclick="navigate('about')">
+    <span class="nav-icon">◉</span> About
+  </div>
+
+  <div class="nav-sect-label">Courses</div>
+  <div id="class-nav-items"></div>
+
+  <div class="sidebar-footer">
+    <button class="admin-toggle" onclick="navigate('admin')">⚙ Teacher Admin</button>
+  </div>
+</nav>
+
+<!-- ═══ MAIN ═══ -->
+<main id="main">
+
+  <!-- HOME -->
+  <div class="page active" id="page-home">
+    <div class="home-hero anim">
+      <div class="hero-eyebrow">Welcome — Students, Parents &amp; Staff</div>
+      <div class="hero-title">High-Level Math<br><span>Learning Portal</span></div>
+      <div class="hero-desc">Access course notes, video lessons, study guides, and practice materials for every unit — all in one place, open to everyone.</div>
+      <div class="hero-cta-row">
+        <div class="cta-card green" onclick="navigate('games')">🎮 Play Math Games</div>
+        <div class="cta-card" onclick="navigate('about')">◉ About This Portal</div>
+      </div>
+    </div>
+    <div class="home-body">
+      <div id="home-announcements"></div>
+      <div class="section-heading anim anim-d1">Courses</div>
+      <div class="card-grid anim anim-d2" id="home-classes"></div>
+    </div>
+  </div>
+
+  <!-- CLASS PAGE -->
+  <div class="page" id="page-class">
+    <div class="page-header">
+      <div class="breadcrumb" onclick="navigate('home')">← Home</div>
+      <div class="page-title" id="class-page-title">Class</div>
+      <div class="page-desc" id="class-page-desc"></div>
+    </div>
+    <div class="page-body">
+      <div class="section-heading">Units</div>
+      <div id="class-units-list"></div>
+    </div>
+  </div>
+
+  <!-- UNIT PAGE -->
+  <div class="page" id="page-unit">
+    <div class="unit-header">
+      <div class="breadcrumb" id="unit-back-btn">← Back to Class</div>
+      <div class="unit-header-row" style="margin-top:12px;">
+        <div class="unit-header-icon" id="unit-header-icon">📐</div>
+        <div>
+          <div class="page-title" id="unit-page-title">Unit</div>
+          <div class="page-desc" id="unit-page-desc"></div>
+        </div>
+      </div>
+    </div>
+    <div class="tab-bar" id="unit-tab-bar"></div>
+    <div class="resource-area" id="unit-resource-area"></div>
+  </div>
+
+  <!-- GAMES PAGE -->
+  <div class="page" id="page-games">
+    <div class="games-hero">
+      <div class="hero-eyebrow">Interactive Practice</div>
+      <div class="hero-title" style="font-size:40px;">Math <span>Games</span></div>
+      <div class="hero-desc">Build fluency and number sense through play. Games progress from foundational skills to higher-level thinking.</div>
+    </div>
+    <div class="games-grid" id="games-grid"></div>
+  </div>
+
+  <!-- ABOUT PAGE -->
+  <div class="page" id="page-about">
+    <div class="page-header">
+      <div class="hero-eyebrow">Open Access</div>
+      <div class="page-title" style="font-size:40px;">About This <span class="c-sage">Portal</span></div>
+    </div>
+    <div class="about-area">
+      <div class="about-block">
+        <h2>Who Is This For?</h2>
+        <p>This portal is designed for <strong>students, parents, and staff</strong> — anyone who wants access to high-quality math resources. No login, no district account required. Simply browse by course and unit.</p>
+        <ul>
+          <li><strong>Students:</strong> Access notes, videos, and study guides for every unit of your course.</li>
+          <li><strong>Parents:</strong> See exactly what your child is learning, follow along with unit content.</li>
+          <li><strong>Staff:</strong> Use as a reference for curriculum alignment and instructional resources.</li>
+        </ul>
+      </div>
+      <div class="about-block">
+        <h2>What's Here</h2>
+        <ul>
+          <li>📝 <strong>Notes</strong> — Organized lesson notes with key formulas and concepts</li>
+          <li>🎥 <strong>Videos</strong> — Curated video links for each topic</li>
+          <li>📖 <strong>Study Guide</strong> — What to know, common mistakes, exam tips</li>
+          <li>✏ <strong>Practice</strong> — Sample problems and worked examples</li>
+          <li>🎮 <strong>Math Games</strong> — Interactive games building fluency at every level</li>
+        </ul>
+      </div>
+      <div class="about-block">
+        <h2>Important Note</h2>
+        <p>This portal is a <em>resource supplement</em> — it does not replace Google Classroom, grades, or official district communication. Assignment submissions and formal coursework remain in your teacher's official platform.</p>
+        <p>Content here is kept current by your teacher through the Admin Panel.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ADMIN PAGE -->
+  <div class="page" id="page-admin">
+    <div class="page-header">
+      <div class="breadcrumb" onclick="navigate('home')">← Home</div>
+      <div class="page-title">Admin <span class="c-lavender">Panel</span></div>
+      <div class="page-desc">Manage courses, units, and resources. All data persists locally.</div>
+    </div>
+    <div class="tab-bar" style="padding:0 48px;">
+      <div class="tab active" onclick="switchAdminTab('courses',this)">Courses</div>
+      <div class="tab" onclick="switchAdminTab('units',this)">Units</div>
+      <div class="tab" onclick="switchAdminTab('resources',this)">Resources</div>
+      <div class="tab" onclick="switchAdminTab('announcements',this)">Announcements</div>
+    </div>
+
+    <div class="admin-area">
+
+      <!-- COURSES ADMIN -->
+      <div id="adm-courses">
+        <div class="admin-section">
+          <div class="admin-section-title">Add Course</div>
+          <div class="form-grid">
+            <div class="form-group"><label class="form-label">Course Name</label><input class="form-input" id="a-cls-name" placeholder="e.g. AP Calculus BC"></div>
+            <div class="form-group"><label class="form-label">Short Code</label><input class="form-input" id="a-cls-code" placeholder="e.g. CALC-BC"></div>
+          </div>
+          <div class="form-grid">
+            <div class="form-group"><label class="form-label">Icon (emoji)</label><input class="form-input" id="a-cls-icon" placeholder="e.g. ∫" maxlength="4"></div>
+            <div class="form-group"><label class="form-label">Accent Color</label>
+              <select class="form-select" id="a-cls-color">
+                <option value="slate">Slate Blue</option>
+                <option value="sage">Sage Green</option>
+                <option value="lavender">Lavender</option>
+                <option value="forest">Forest</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-grid full"><div class="form-group"><label class="form-label">Description</label><input class="form-input" id="a-cls-desc" placeholder="Brief description of this course"></div></div>
+          <button class="btn btn-green" onclick="addCourse()">+ Add Course</button>
+        </div>
+        <div class="admin-section">
+          <div class="admin-section-title">All Courses</div>
+          <table class="admin-table"><thead><tr><th>Name</th><th>Code</th><th>Units</th><th></th></tr></thead><tbody id="a-cls-table"></tbody></table>
+        </div>
+      </div>
+
+      <!-- UNITS ADMIN -->
+      <div id="adm-units" style="display:none">
+        <div class="admin-section">
+          <div class="admin-section-title">Add Unit</div>
+          <div class="form-grid">
+            <div class="form-group"><label class="form-label">Course</label><select class="form-select" id="a-unit-course"></select></div>
+            <div class="form-group"><label class="form-label">Unit Number</label><input class="form-input" id="a-unit-num" type="number" placeholder="1" min="1"></div>
+          </div>
+          <div class="form-grid">
+            <div class="form-group"><label class="form-label">Unit Name</label><input class="form-input" id="a-unit-name" placeholder="e.g. Limits and Continuity"></div>
+            <div class="form-group"><label class="form-label">Icon (emoji)</label><input class="form-input" id="a-unit-icon" placeholder="e.g. 📈" maxlength="4"></div>
+          </div>
+          <div class="form-grid full"><div class="form-group"><label class="form-label">Description</label><input class="form-input" id="a-unit-desc" placeholder="What will students learn?"></div></div>
+          <button class="btn btn-green" onclick="addUnit()">+ Add Unit</button>
+        </div>
+        <div class="admin-section">
+          <div class="admin-section-title">All Units</div>
+          <table class="admin-table"><thead><tr><th>Course</th><th>#</th><th>Name</th><th>Resources</th><th></th></tr></thead><tbody id="a-unit-table"></tbody></table>
+        </div>
+      </div>
+
+      <!-- RESOURCES ADMIN -->
+      <div id="adm-resources" style="display:none">
+        <div class="admin-section">
+          <div class="admin-section-title">Add Resource</div>
+          <div class="form-grid">
+            <div class="form-group"><label class="form-label">Course</label><select class="form-select" id="a-res-course" onchange="syncResUnit()"></select></div>
+            <div class="form-group"><label class="form-label">Unit</label><select class="form-select" id="a-res-unit"></select></div>
+          </div>
+          <div class="form-grid">
+            <div class="form-group"><label class="form-label">Resource Type</label>
+              <select class="form-select" id="a-res-type">
+                <option value="notes">📝 Notes</option>
+                <option value="video">🎥 Video Link</option>
+                <option value="guide">📖 Study Guide</option>
+                <option value="practice">✏ Practice</option>
+              </select>
+            </div>
+            <div class="form-group"><label class="form-label">Title</label><input class="form-input" id="a-res-title" placeholder="e.g. What is a Derivative?"></div>
+          </div>
+          <div class="form-grid full">
+            <div class="form-group"><label class="form-label">Content (for Videos: paste URL; for Notes/Guide/Practice: write content with ## headings)</label>
+              <textarea class="form-textarea" id="a-res-content" placeholder="Paste content here..."></textarea>
+            </div>
+          </div>
+          <button class="btn btn-green" onclick="addResource()">+ Add Resource</button>
+        </div>
+        <div class="admin-section">
+          <div class="admin-section-title">All Resources</div>
+          <table class="admin-table"><thead><tr><th>Course / Unit</th><th>Type</th><th>Title</th><th></th></tr></thead><tbody id="a-res-table"></tbody></table>
+        </div>
+      </div>
+
+      <!-- ANNOUNCEMENTS ADMIN -->
+      <div id="adm-announcements" style="display:none">
+        <div class="admin-section">
+          <div class="admin-section-title">Post Announcement</div>
+          <div class="form-grid full"><div class="form-group"><label class="form-label">Title</label><input class="form-input" id="a-ann-title" placeholder="e.g. Unit 3 Test Next Week"></div></div>
+          <div class="form-grid full" style="margin-top:12px"><div class="form-group"><label class="form-label">Body</label><textarea class="form-textarea" id="a-ann-body" placeholder="Details..."></textarea></div></div>
+          <button class="btn btn-green" style="margin-top:12px" onclick="addAnn()">Post</button>
+        </div>
+        <div class="admin-section">
+          <table class="admin-table"><thead><tr><th>Title</th><th>Date</th><th></th></tr></thead><tbody id="a-ann-table"></tbody></table>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+</main>
+</div>
+
+<!-- GAME MODAL -->
+<div id="game-overlay" onclick="closeGame(event)">
+  <div id="game-modal">
+    <div class="game-modal-header">
+      <span id="gm-icon" style="font-size:24px;"></span>
+      <div>
+        <div id="gm-title" style="font-family:var(--font-display);font-size:18px;font-weight:800;"></div>
+        <div id="gm-sub" style="font-size:12px;color:var(--text-muted);margin-top:2px;"></div>
+      </div>
+      <button class="game-close" onclick="closeGame()">✕</button>
+    </div>
+    <div class="game-modal-body" id="gm-body"></div>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+// ═══════════════════════════════════════════
+//  STORAGE
+// ═══════════════════════════════════════════
+const KEY = 'mastermath_v3';
+
+function getState() {
+  try { const r = localStorage.getItem(KEY); if(r) return JSON.parse(r); } catch(e){}
+  return seed();
+}
+
+function save(s) { localStorage.setItem(KEY, JSON.stringify(s)); }
+
+function seed() {
+  const s = {
+    courses: [
+      { id:'c1', name:'AP Calculus BC', code:'CALC-BC', icon:'∫', color:'slate', desc:'Limits, derivatives, integrals, series, and parametric equations at the AP college level.' },
+      { id:'c2', name:'Algebra II', code:'ALG2', icon:'𝑥²', color:'sage', desc:'Polynomials, exponentials, logarithms, complex numbers, and sequences.' },
+      { id:'c3', name:'Pre-Calculus', code:'PRE-CALC', icon:'π', color:'lavender', desc:'Trigonometry, vectors, conic sections, and preparation for calculus.' },
+      { id:'c4', name:'8th Grade Math', code:'MATH8', icon:'⬡', color:'forest', desc:'Linear equations, systems, functions, geometry, and statistics.' },
+    ],
+    units: [
+      { id:'u1', courseId:'c1', num:1, name:'Limits & Continuity', icon:'→', desc:'Understanding what a function approaches as its input nears a value.' },
+      { id:'u2', courseId:'c1', num:2, name:'Derivatives', icon:'∂', desc:'Instantaneous rate of change — differentiation rules and applications.' },
+      { id:'u3', courseId:'c1', num:3, name:'Integration', icon:'∫', desc:'Antiderivatives and the Fundamental Theorem of Calculus.' },
+      { id:'u4', courseId:'c2', num:1, name:'Polynomial Functions', icon:'𝑥²', desc:'Graphs, zeros, end behavior, and the Factor Theorem.' },
+      { id:'u5', courseId:'c2', num:2, name:'Exponential & Logarithms', icon:'eˣ', desc:'Growth and decay, log laws, and solving exponential equations.' },
+      { id:'u6', courseId:'c3', num:1, name:'Trigonometric Functions', icon:'∿', desc:'Unit circle, trig ratios, identities, and graphing.' },
+      { id:'u7', courseId:'c4', num:1, name:'Linear Equations & Inequalities', icon:'═', desc:'Solving, graphing, and writing linear equations and inequalities.' },
+    ],
+    resources: [
+      { id:'r1', courseId:'c1', unitId:'u1', type:'notes', title:'Introduction to Limits', content:`## What Is a Limit?\n\nA **limit** describes the value a function *approaches* as the input gets close to a specific number.\n\n### Notation\nWe write:\n\nlim(x→c) f(x) = L\n\nRead: "The limit of f(x) as x approaches c equals L."\n\n### Key Insight\nThe limit is about *approach*, not the actual value at the point. The function doesn't even need to be defined at x = c.\n\n### Example: A Removable Discontinuity\nLet f(x) = (x² − 1)/(x − 1). At x = 1 this is 0/0, which is undefined.\n\nBut we can factor: f(x) = (x−1)(x+1)/(x−1) = x + 1 (for x ≠ 1)\n\nSo as x → 1, f(x) → 2. The **limit is 2**, even though f(1) doesn't exist.\n\n### One-Sided Limits\n- Left-hand: lim(x→c⁻) f(x)\n- Right-hand: lim(x→c⁺) f(x)\n\nA two-sided limit exists only when both one-sided limits are equal and finite.` },
+      { id:'r2', courseId:'c1', unitId:'u1', type:'guide', title:'Limits Study Guide', content:`## Limits — What to Know\n\n### Core Evaluation Methods\n- **Direct substitution** — try plugging in first\n- **Factoring & canceling** — for 0/0 forms\n- **Rationalizing** — for square-root indeterminate forms\n- **L'Hôpital's Rule** — for 0/0 or ∞/∞ (after derivatives)\n\n### Squeeze Theorem\nIf g(x) ≤ f(x) ≤ h(x) and lim g = lim h = L, then lim f = L.\n\nClassic use: lim(x→0) x·sin(1/x) = 0\n\n### Continuity Conditions\nA function is continuous at c when:\n1. f(c) is defined\n2. lim(x→c) f(x) exists\n3. lim(x→c) f(x) = f(c)\n\n### Types of Discontinuity\n- **Removable** (hole) — limit exists but f(c) ≠ L\n- **Jump** — one-sided limits exist but differ\n- **Infinite** — limit is ±∞ (vertical asymptote)\n- **Oscillating** — limit does not exist (e.g. sin(1/x) at 0)\n\n### Common Mistakes\n- Assuming limit = function value\n- Forgetting to check both sides for jump discontinuities\n- Applying L'Hôpital's Rule without verifying indeterminate form` },
+      { id:'r3', courseId:'c1', unitId:'u1', type:'video', title:'Intro to Limits — Khan Academy', content:'https://www.khanacademy.org/math/calculus-1/cs1-limits-and-continuity' },
+      { id:'r4', courseId:'c1', unitId:'u2', type:'notes', title:'The Definition of the Derivative', content:`## What Is a Derivative?\n\nThe derivative measures **instantaneous rate of change** — how fast something is changing at a precise moment.\n\n### Limit Definition\nf'(x) = lim(h→0) [f(x+h) − f(x)] / h\n\nThis is the slope of the tangent line to the curve at the point x.\n\n### Power Rule\nd/dx [xⁿ] = n·xⁿ⁻¹\n\nExamples:\n- d/dx [x³] = 3x²\n- d/dx [x⁻²] = −2x⁻³\n\n### Product Rule\nd/dx [fg] = f'g + fg'\n\n### Quotient Rule\nd/dx [f/g] = (f'g − fg') / g²\n\n### Chain Rule\nd/dx [f(g(x))] = f'(g(x)) · g'(x)\n\n### Notation\n- f'(x) — Lagrange\n- dy/dx — Leibniz\n- Df(x) — operator` },
+      { id:'r5', courseId:'c2', unitId:'u4', type:'notes', title:'Polynomial Functions Overview', content:`## Polynomial Functions\n\nA polynomial has the form:\n\nP(x) = aₙxⁿ + aₙ₋₁xⁿ⁻¹ + ... + a₁x + a₀\n\n### End Behavior\n- **Even degree, positive leading coeff** → both ends up\n- **Even degree, negative leading coeff** → both ends down\n- **Odd degree, positive leading coeff** → falls left, rises right\n- **Odd degree, negative leading coeff** → rises left, falls right\n\n### Finding Zeros\n1. Factor by grouping\n2. Rational Zero Theorem: test ±(factors of constant)/(factors of leading coeff)\n3. Synthetic division\n4. Quadratic formula for degree-2 factors\n\n### Multiplicity\n- **Odd multiplicity** → graph crosses x-axis\n- **Even multiplicity** → graph touches and bounces off` },
+    ],
+    announcements: [
+      { id:'a1', title:'Welcome to MasterMath!', body:'This portal gives students, parents, and staff free access to course materials. Browse by course → unit → resource type. No login needed!', date: new Date().toLocaleDateString() }
+    ],
+  };
+  save(s);
+  return s;
+}
+
+let S = getState();
+let currentCourseId = null;
+let currentUnitId   = null;
+let currentUnitTab  = 'notes';
+
+// ═══════════════════════════════════════════
+//  NAVIGATION
+// ═══════════════════════════════════════════
+function navigate(page, courseId, unitId) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+
+  document.getElementById('page-'+page)?.classList.add('active');
+  document.getElementById('nav-'+page)?.classList.add('active');
+
+  if (page==='home')   renderHome();
+  if (page==='games')  renderGames();
+  if (page==='admin')  renderAdmin();
+  if (page==='class' && courseId) { currentCourseId=courseId; renderClassPage(); document.getElementById('nav-class-'+courseId)?.classList.add('active'); }
+  if (page==='unit'  && unitId)   { currentUnitId=unitId; currentUnitTab='notes'; renderUnitPage(); }
+
+  document.getElementById('main').scrollTo(0,0);
+}
+
+// ═══════════════════════════════════════════
+//  HOME
+// ═══════════════════════════════════════════
+function renderHome() {
+  // Announcements
+  const annHtml = S.announcements.slice().reverse().slice(0,3).map(a=>`
+    <div class="ann-item">
+      <div class="ann-icon">📢</div>
+      <div>
+        <div class="ann-title">${esc(a.title)}</div>
+        <div class="ann-body">${esc(a.body)}</div>
+        <div class="ann-date">${a.date}</div>
+      </div>
+    </div>
+  `).join('');
+  document.getElementById('home-announcements').innerHTML = annHtml
+    ? `<div class="section-heading anim">Announcements</div><div class="ann-list anim anim-d1">${annHtml}</div>` : '';
+
+  // Classes
+  const colorMap = {
+    slate:    { stripe:'linear-gradient(90deg,var(--slate),var(--slate-light))', icon:'rgba(83,125,141,0.15)', text:'var(--slate-light)' },
+    sage:     { stripe:'linear-gradient(90deg,var(--sage-dark),var(--sage))',   icon:'rgba(186,205,176,0.15)', text:'var(--sage)' },
+    lavender: { stripe:'linear-gradient(90deg,var(--lavender),var(--lavender-light))', icon:'rgba(175,155,182,0.15)', text:'var(--lavender-light)' },
+    forest:   { stripe:'linear-gradient(90deg,var(--forest),var(--forest-light))', icon:'rgba(19,70,17,0.2)', text:'#7ec97a' },
+  };
+
+  document.getElementById('home-classes').innerHTML = S.courses.map(c => {
+    const cm = colorMap[c.color] || colorMap.slate;
+    const units = S.units.filter(u=>u.courseId===c.id);
+    const ress  = S.resources.filter(r=>r.courseId===c.id);
+    return `
+      <div class="class-card" onclick="navigate('class','${c.id}')">
+        <div class="class-card-top">
+          <div class="class-stripe" style="background:${cm.stripe}"></div>
+          <div class="class-icon" style="background:${cm.icon};color:${cm.text};margin-top:8px;">${esc(c.icon||'∑')}</div>
+          <div class="class-name">${esc(c.name)}</div>
+          <div class="class-code">${esc(c.code)}</div>
+          <div class="class-desc">${esc(c.desc)}</div>
+        </div>
+        <div class="class-card-bottom">
+          <span class="class-stat"><em>${units.length}</em> Units</span>
+          <span class="class-stat"><em>${ress.length}</em> Resources</span>
+        </div>
+      </div>
+    `;
+  }).join('') || '<div class="empty"><div class="ei">📚</div><div class="et">No Courses Yet</div><div class="es">Add courses in the Admin Panel.</div></div>';
+}
+
+// ═══════════════════════════════════════════
+//  CLASS PAGE
+// ═══════════════════════════════════════════
+function renderClassPage() {
+  const c = S.courses.find(x=>x.id===currentCourseId);
+  if (!c) return;
+  document.getElementById('class-page-title').textContent = c.name;
+  document.getElementById('class-page-desc').textContent = c.desc;
+
+  const units = S.units.filter(u=>u.courseId===c.id).sort((a,b)=>a.num-b.num);
+  const colorTxt = { slate:'var(--slate-light)', sage:'var(--sage)', lavender:'var(--lavender-light)', forest:'#7ec97a' };
+  const ct = colorTxt[c.color] || colorTxt.slate;
+
+  document.getElementById('class-units-list').innerHTML = units.map(u => {
+    const ress = S.resources.filter(r=>r.unitId===u.id);
+    const types = [...new Set(ress.map(r=>r.type))];
+    return `
+      <div class="unit-card" onclick="navigate('unit',null,'${u.id}')">
+        <div class="unit-num" style="color:${ct}">${u.num}</div>
+        <div class="unit-info">
+          <div class="unit-name">${esc(u.name)}</div>
+          <div class="unit-desc-text">${esc(u.desc)}</div>
+          <div class="unit-chips">
+            ${types.map(t=>`<span class="chip chip-${t}">${chipLabel(t)}</span>`).join('')}
+          </div>
+        </div>
+        <div class="unit-arrow">›</div>
+      </div>
+    `;
+  }).join('') || '<div class="empty"><div class="ei">◈</div><div class="et">No Units Yet</div><div class="es">Add units in the Admin Panel.</div></div>';
+}
+
+function chipLabel(type) {
+  return { notes:'📝 Notes', video:'🎥 Video', guide:'📖 Study Guide', practice:'✏ Practice' }[type] || type;
+}
+
+// ═══════════════════════════════════════════
+//  UNIT PAGE
+// ═══════════════════════════════════════════
+function renderUnitPage() {
+  const unit = S.units.find(u=>u.id===currentUnitId);
+  if (!unit) return;
+  const course = S.courses.find(c=>c.id===unit.courseId);
+
+  document.getElementById('unit-header-icon').textContent = unit.icon || '◈';
+  document.getElementById('unit-page-title').textContent = `Unit ${unit.num}: ${unit.name}`;
+  document.getElementById('unit-page-desc').textContent = unit.desc;
+  document.getElementById('unit-back-btn').textContent = `← ${course?.name || 'Back'}`;
+  document.getElementById('unit-back-btn').onclick = () => navigate('class', unit.courseId);
+
+  const ress = S.resources.filter(r=>r.unitId===unit.id);
+  const types = [...new Set(ress.map(r=>r.type))];
+
+  const tabLabels = { notes:'📝 Notes', video:'🎥 Videos', guide:'📖 Study Guide', practice:'✏ Practice' };
+
+  // always show all four tabs; gray out empty ones
+  const allTypes = ['notes','video','guide','practice'];
+  document.getElementById('unit-tab-bar').innerHTML = allTypes.map(t => {
+    const hasContent = types.includes(t);
+    return `<div class="tab ${t===currentUnitTab?'active':''} ${hasContent?'':'tab-empty'}"
+      style="${hasContent?'':'opacity:0.35;cursor:default;'}"
+      onclick="${hasContent?`switchUnitTab('${t}',this)`:''}">${tabLabels[t]||t}</div>`;
+  }).join('');
+
+  renderUnitResource(ress);
+}
+
+function switchUnitTab(tab, el) {
+  currentUnitTab = tab;
+  document.querySelectorAll('#unit-tab-bar .tab').forEach(t=>t.classList.remove('active'));
+  el.classList.add('active');
+  const ress = S.resources.filter(r=>r.unitId===currentUnitId);
+  renderUnitResource(ress);
+}
+
+function renderUnitResource(ress) {
+  const filtered = ress.filter(r=>r.type===currentUnitTab);
+  const area = document.getElementById('unit-resource-area');
+
+  if (!filtered.length) {
+    area.innerHTML = '<div class="empty"><div class="ei">◉</div><div class="et">No Content Here Yet</div><div class="es">The teacher will add resources for this tab soon.</div></div>';
+    return;
+  }
+
+  if (currentUnitTab === 'video') {
+    area.innerHTML = `<div class="video-list">${filtered.map(r=>`
+      <a class="video-item" href="${esc(r.content)}" target="_blank" rel="noopener">
+        <div class="video-thumb">▶</div>
+        <div class="video-info">
+          <div class="video-title">${esc(r.title)}</div>
+          <div class="video-sub">${esc(r.content)}</div>
+        </div>
+        <div class="video-link-icon">↗</div>
+      </a>
+    `).join('')}</div>`;
+    return;
+  }
+
+  // Notes / Guide / Practice — render first item's content as rich text, list others
+  area.innerHTML = filtered.map((r,i) => `
+    <div class="${currentUnitTab==='notes'?'notes-content':'guide-content'}" style="${i>0?'margin-top:20px;':''}">
+      ${renderContent(r.content)}
+    </div>
+  `).join('');
+}
+
+function renderContent(text) {
+  if (!text) return '';
+  let lines = text.split('\n');
+  let html = '', inList = false;
+  lines.forEach(line => {
+    if (line.startsWith('## ')) {
+      if (inList) { html+='</ul>'; inList=false; }
+      html += `<h2>${esc(line.slice(3))}</h2>`;
+    } else if (line.startsWith('### ')) {
+      if (inList) { html+='</ul>'; inList=false; }
+      html += `<h3>${esc(line.slice(4))}</h3>`;
+    } else if (line.startsWith('- ')) {
+      if (!inList) { html+='<ul>'; inList=true; }
+      html += `<li>${fmtInline(line.slice(2))}</li>`;
+    } else if (/^[A-Za-z∫∂].{0,30}[=]/.test(line) && !line.startsWith(' ') && line.length < 80) {
+      if (inList) { html+='</ul>'; inList=false; }
+      html += `<div class="math-block">${esc(line)}</div>`;
+    } else if (line.trim()==='') {
+      if (inList) { html+='</ul>'; inList=false; }
+    } else {
+      if (inList) { html+='</ul>'; inList=false; }
+      if (line.trim()) html += `<p>${fmtInline(line)}</p>`;
+    }
+  });
+  if (inList) html+='</ul>';
+  return html;
+}
+
+function fmtInline(t) {
+  return esc(t)
+    .replace(/\*\*(.+?)\*\*/g,'<strong style="color:var(--text-on-navy)">$1</strong>')
+    .replace(/\*(.+?)\*/g,'<em style="color:var(--sage)">$1</em>')
+    .replace(/`(.+?)`/g,'<code style="font-family:var(--font-mono);color:var(--slate-light);background:rgba(83,125,141,0.12);padding:1px 5px;border-radius:4px;font-size:12px;">$1</code>');
+}
+
+// ═══════════════════════════════════════════
+//  GAMES
+// ═══════════════════════════════════════════
+const GAMES = [
+  { id:'madmin', icon:'⚡', title:'Mad Minute', desc:'Multiplication and division facts against the clock. Build from ×2 all the way through ×12. Beat your personal record!', badge:'easy', color:'rgba(83,125,141,0.15)', sub:'60 seconds · Mixed facts' },
+  { id:'radical', icon:'√', title:'Radical Simplifier', desc:'Simplify square roots step by step. Problems get harder as you go — from perfect squares to products of radicals.', badge:'medium', color:'rgba(175,155,182,0.12)', sub:'Progressive difficulty · Scaffolded' },
+  { id:'fraction', icon:'½', title:'Fraction Frenzy', desc:'Simplify fractions to lowest terms as fast as you can. Builds to mixed numbers and improper fractions.', badge:'easy', color:'rgba(186,205,176,0.12)', sub:'Timed rounds · GCF thinking' },
+  { id:'orderops', icon:'🔢', title:'Order of Operations', desc:'Evaluate expressions using PEMDAS. Problems grow in complexity — from simple to multi-step challenges.', badge:'medium', color:'rgba(19,70,17,0.15)', sub:'PEMDAS · Multi-step' },
+];
+
+function renderGames() {
+  const colorMap = { easy:'badge-easy', medium:'badge-medium', hard:'badge-hard' };
+  document.getElementById('games-grid').innerHTML = GAMES.map(g => `
+    <div class="game-card" onclick="launchGame('${g.id}')">
+      <div class="game-icon" style="background:${g.color}">${g.icon}</div>
+      <div class="game-title">${g.title}</div>
+      <div class="game-desc">${g.desc}</div>
+      <div style="display:flex;align-items:center;gap:8px;margin-top:4px;">
+        <span class="game-badge ${colorMap[g.badge]}">${g.badge}</span>
+        <span style="font-family:var(--font-mono);font-size:10px;color:var(--text-dim);">${g.sub}</span>
+      </div>
+    </div>
+  `).join('');
+}
+
+function closeGame(e) {
+  if (!e || e.target===document.getElementById('game-overlay')) {
+    document.getElementById('game-overlay').classList.remove('open');
+    clearAllTimers();
+  }
+}
+
+function openGameModal(icon, title, sub, bodyHtml) {
+  document.getElementById('gm-icon').textContent = icon;
+  document.getElementById('gm-title').textContent = title;
+  document.getElementById('gm-sub').textContent = sub;
+  document.getElementById('gm-body').innerHTML = bodyHtml;
+  document.getElementById('game-overlay').classList.add('open');
+}
+
+let gameTimers = [];
+function clearAllTimers() { gameTimers.forEach(clearInterval); gameTimers = []; }
+
+// ─── MAD MINUTE ───
+let mmState = {};
+function launchGame(id) {
+  clearAllTimers();
+  if (id==='madmin')   startMadMinute();
+  if (id==='radical')  startRadical();
+  if (id==='fraction') startFraction();
+  if (id==='orderops') startOrderOps();
+}
+
+function startMadMinute() {
+  mmState = { score:0, total:0, wrong:0, timeLeft:60, tableRange:12, running:false };
+  openGameModal('⚡','Mad Minute','Multiplication & Division · 60 seconds', madMinuteHTML());
+  renderMM();
+}
+
+function madMinuteHTML() {
+  return `
+    <div class="game-score-row">
+      <div><div class="game-score-val" id="mm-score">0</div><div>Correct</div></div>
+      <div><div class="game-score-val" id="mm-time">60</div><div>Seconds</div></div>
+      <div><div class="game-score-val" id="mm-total">0</div><div>Attempted</div></div>
+    </div>
+    <div class="timer-bar-wrap"><div class="timer-bar-fill" id="mm-bar" style="width:100%"></div></div>
+    <div class="game-question" id="mm-q">Press Start!</div>
+    <input class="game-input" id="mm-ans" type="number" placeholder="Answer" oninput="checkMM()" disabled>
+    <div class="game-feedback" id="mm-fb"></div>
+    <div class="btn-row">
+      <button class="btn btn-green" id="mm-start-btn" onclick="mmStart()">▶ Start</button>
+      <select id="mm-table" style="background:var(--navy);border:1px solid var(--border);color:var(--text-on-navy);border-radius:6px;padding:8px 12px;font-family:var(--font-body);">
+        <option value="12">All tables (2–12)</option>
+        <option value="6">Up to ×6</option>
+        <option value="5">Up to ×5</option>
+      </select>
+    </div>
+  `;
+}
+
+function mmStart() {
+  mmState.score=0; mmState.total=0; mmState.wrong=0; mmState.timeLeft=60;
+  mmState.tableRange = parseInt(document.getElementById('mm-table')?.value||12);
+  mmState.running=true;
+  document.getElementById('mm-start-btn').disabled=true;
+  document.getElementById('mm-ans').disabled=false;
+  document.getElementById('mm-ans').focus();
+  renderMM();
+  const t = setInterval(()=>{
+    if (!document.getElementById('mm-time')) { clearInterval(t); return; }
+    mmState.timeLeft--;
+    document.getElementById('mm-time').textContent = mmState.timeLeft;
+    document.getElementById('mm-bar').style.width = (mmState.timeLeft/60*100)+'%';
+    if (mmState.timeLeft<=0) {
+      clearInterval(t);
+      mmState.running=false;
+      document.getElementById('mm-ans').disabled=true;
+      document.getElementById('mm-q').textContent = '⏱ Time!';
+      document.getElementById('mm-fb').innerHTML = `<span class="win">Score: ${mmState.score}/${mmState.total} correct — ${mmState.wrong} wrong</span>`;
+    }
+  },1000);
+  gameTimers.push(t);
+  renderMM();
+}
+
+function renderMM() {
+  if (!mmState.running) return;
+  const n1 = 2+Math.floor(Math.random()*(mmState.tableRange-1));
+  const n2 = 1+Math.floor(Math.random()*12);
+  const isDiv = Math.random() > 0.55;
+  if (isDiv) {
+    mmState.q = { type:'div', n1:n1*n2, n2:n2, ans:n1 };
+    const el = document.getElementById('mm-q');
+    if(el) el.textContent = `${n1*n2} ÷ ${n2} = ?`;
+  } else {
+    mmState.q = { type:'mul', n1, n2, ans:n1*n2 };
+    const el = document.getElementById('mm-q');
+    if(el) el.textContent = `${n1} × ${n2} = ?`;
+  }
+  const ai = document.getElementById('mm-ans');
+  if (ai) { ai.value=''; ai.classList.remove('correct','wrong'); }
+}
+
+function checkMM() {
+  if (!mmState.running) return;
+  const val = parseInt(document.getElementById('mm-ans')?.value);
+  if (isNaN(val)) return;
+  mmState.total++;
+  if (val===mmState.q.ans) {
+    mmState.score++;
+    document.getElementById('mm-ans')?.classList.add('correct');
+    document.getElementById('mm-fb').innerHTML='<span class="win">✓ Correct!</span>';
+    document.getElementById('mm-score').textContent=mmState.score;
+    document.getElementById('mm-total').textContent=mmState.total;
+    setTimeout(renderMM,300);
+  } else if (String(val).length >= String(mmState.q.ans).length) {
+    mmState.wrong++;
+    document.getElementById('mm-ans')?.classList.add('wrong');
+    document.getElementById('mm-fb').innerHTML=`<span class="lose">✗ Answer was ${mmState.q.ans}</span>`;
+    document.getElementById('mm-total').textContent=mmState.total;
+    setTimeout(renderMM,700);
+  }
+}
+
+// ─── RADICAL GAME ───
+let radState = {};
+function startRadical() {
+  radState = { score:0, total:0, level:1, streak:0, history:[] };
+  openGameModal('√','Radical Simplifier','Simplify √ to lowest terms · Progressive difficulty',radHTML());
+  nextRadical();
+}
+
+function radHTML() {
+  return `
+    <div class="game-score-row">
+      <div><div class="game-score-val" id="rad-score">0</div><div>Correct</div></div>
+      <div><div class="game-score-val" id="rad-level">1</div><div>Level</div></div>
+      <div><div class="game-score-val" id="rad-streak">0</div><div>Streak 🔥</div></div>
+    </div>
+    <div class="game-question" id="rad-q" style="font-size:30px;">√?</div>
+    <div style="font-size:12px;color:var(--text-muted);text-align:center;" id="rad-hint"></div>
+    <div style="display:flex;align-items:center;gap:8px;justify-content:center;">
+      <input class="game-input" id="rad-coeff" type="number" placeholder="outside" style="width:130px;" oninput="checkRadical()">
+      <span style="font-family:var(--font-display);font-size:24px;color:var(--text-muted)">√</span>
+      <input class="game-input" id="rad-inner" type="number" placeholder="inside" style="width:130px;" oninput="checkRadical()">
+    </div>
+    <div class="game-feedback" id="rad-fb"></div>
+    <div class="radical-chain" id="rad-history"></div>
+  `;
+}
+
+const PERFECT_SQUARES = [4,9,16,25,36,49,64,81,100,121,144,169,196,225];
+
+function nextRadical() {
+  const level = radState.level;
+  let radicand;
+  if (level===1) {
+    radicand = PERFECT_SQUARES[Math.floor(Math.random()*8)];
+    radState.ans = { coeff: Math.sqrt(radicand), inner: 1 };
+    radState.hint = 'This is a perfect square!';
+  } else if (level===2) {
+    const sq = PERFECT_SQUARES[Math.floor(Math.random()*8)];
+    const remain = [2,3,5,6,7][Math.floor(Math.random()*5)];
+    radicand = sq * remain;
+    radState.ans = { coeff: Math.sqrt(sq), inner: remain };
+    radState.hint = `Hint: ${radicand} = ${sq} × ${remain}`;
+  } else {
+    const sq = PERFECT_SQUARES[Math.floor(Math.random()*12)];
+    const remains = [2,3,5,6,7,10,11,13];
+    const remain = remains[Math.floor(Math.random()*remains.length)];
+    radicand = sq * remain;
+    radState.ans = { coeff: Math.sqrt(sq), inner: remain };
+    radState.hint = `Factor out the largest perfect square from ${radicand}`;
+  }
+  radState.radicand = radicand;
+  const qEl = document.getElementById('rad-q');
+  if(qEl) qEl.textContent = `√${radicand}`;
+  const hEl = document.getElementById('rad-hint');
+  if(hEl) hEl.textContent = radState.hint;
+  ['rad-coeff','rad-inner'].forEach(id=>{
+    const el=document.getElementById(id);
+    if(el){el.value='';el.classList.remove('correct','wrong');}
+  });
+  document.getElementById('rad-fb').innerHTML='';
+}
+
+function checkRadical() {
+  const coeff = parseInt(document.getElementById('rad-coeff')?.value);
+  const inner = parseInt(document.getElementById('rad-inner')?.value);
+  if (isNaN(coeff)||isNaN(inner)) return;
+  const { ans, radicand } = radState;
+  const correct = (coeff===ans.coeff && inner===ans.inner) ||
+                  (coeff===1 && inner===radicand && ans.coeff===1);
+  if (correct) {
+    radState.score++; radState.streak++; radState.total++;
+    if (radState.streak%3===0 && radState.level<3) radState.level++;
+    const label = ans.coeff===1 ? `√${radicand} = √${radicand}` : `√${radicand} = ${ans.coeff}√${ans.inner}`;
+    radState.history.unshift({label, correct:true});
+    document.getElementById('rad-score').textContent=radState.score;
+    document.getElementById('rad-level').textContent=radState.level;
+    document.getElementById('rad-streak').textContent=radState.streak;
+    document.getElementById('rad-fb').innerHTML='<span class="win">✓ Simplified!</span>';
+    updateRadHistory();
+    setTimeout(nextRadical,600);
+  } else if (String(coeff).length>=2 || String(inner).length>=2) {
+    radState.streak=0; radState.total++;
+    const label = `√${radicand} = ${ans.coeff}√${ans.inner}`;
+    radState.history.unshift({label, correct:false});
+    document.getElementById('rad-fb').innerHTML=`<span class="lose">✗ Answer: ${ans.coeff}√${ans.inner}</span>`;
+    document.getElementById('rad-streak').textContent=0;
+    updateRadHistory();
+    setTimeout(nextRadical,1000);
+  }
+}
+
+function updateRadHistory() {
+  const h = radState.history.slice(0,6);
+  const el = document.getElementById('rad-history');
+  if(el) el.innerHTML = h.map(x=>`<div class="radical-history-item ${x.correct?'rh-correct':'rh-wrong'}"><span>${x.label}</span><span>${x.correct?'✓':'✗'}</span></div>`).join('');
+}
+
+// ─── FRACTION GAME ───
+let fracState = {};
+function startFraction() {
+  fracState = { score:0, total:0, timeLeft:90, running:false };
+  openGameModal('½','Fraction Frenzy','Simplify to lowest terms · 90 seconds',fracHTML());
+}
+
+function fracHTML() {
+  return `
+    <div class="game-score-row">
+      <div><div class="game-score-val" id="fr-score">0</div><div>Correct</div></div>
+      <div><div class="game-score-val" id="fr-time">90</div><div>Seconds</div></div>
+    </div>
+    <div class="timer-bar-wrap"><div class="timer-bar-fill" id="fr-bar" style="width:100%"></div></div>
+    <div class="game-question" style="display:flex;align-items:center;gap:24px;justify-content:center;font-size:26px;" id="fr-display">
+      <div class="fraction-display"><div class="frac-num" id="fr-n">—</div><div class="frac-line"></div><div class="frac-den" id="fr-d">—</div></div>
+      <div style="font-size:24px;color:var(--text-muted)">=</div>
+      <div class="fraction-answer-row">
+        <div class="fraction-display">
+          <input class="form-input" id="fr-ans-n" type="number" placeholder="num" style="width:80px;text-align:center;font-size:20px;padding:8px;">
+          <div class="frac-line" style="width:80px;"></div>
+          <input class="form-input" id="fr-ans-d" type="number" placeholder="den" style="width:80px;text-align:center;font-size:20px;padding:8px;" oninput="checkFrac()">
+        </div>
+      </div>
+    </div>
+    <div class="game-feedback" id="fr-fb"></div>
+    <div class="btn-row"><button class="btn btn-green" id="fr-start-btn" onclick="frStart()">▶ Start</button></div>
+  `;
+}
+
+function gcd(a,b){return b===0?a:gcd(b,a%b);}
+
+function nextFrac() {
+  const d = 2+Math.floor(Math.random()*18);
+  const n = 1+Math.floor(Math.random()*(d-1));
+  fracState.num=n; fracState.den=d;
+  const g=gcd(n,d);
+  fracState.ans={n:n/g, d:d/g};
+  const nel=document.getElementById('fr-n'); if(nel) nel.textContent=n;
+  const del=document.getElementById('fr-d'); if(del) del.textContent=d;
+  ['fr-ans-n','fr-ans-d'].forEach(id=>{
+    const el=document.getElementById(id);
+    if(el){el.value='';el.classList.remove('correct','wrong');}
+  });
+  document.getElementById('fr-fb').innerHTML='';
+  document.getElementById('fr-ans-n')?.focus();
+}
+
+function frStart() {
+  fracState.score=0; fracState.total=0; fracState.timeLeft=90; fracState.running=true;
+  document.getElementById('fr-start-btn').disabled=true;
+  nextFrac();
+  const t=setInterval(()=>{
+    if(!document.getElementById('fr-time')){clearInterval(t);return;}
+    fracState.timeLeft--;
+    document.getElementById('fr-time').textContent=fracState.timeLeft;
+    document.getElementById('fr-bar').style.width=(fracState.timeLeft/90*100)+'%';
+    if(fracState.timeLeft<=0){
+      clearInterval(t); fracState.running=false;
+      document.getElementById('fr-fb').innerHTML=`<span class="win">⏱ Time! ${fracState.score} correct!</span>`;
+    }
+  },1000);
+  gameTimers.push(t);
+}
+
+function checkFrac() {
+  if (!fracState.running) return;
+  const an = parseInt(document.getElementById('fr-ans-n')?.value);
+  const ad = parseInt(document.getElementById('fr-ans-d')?.value);
+  if (isNaN(an)||isNaN(ad)||ad===0) return;
+  const { n, d } = fracState.ans;
+  if (an===n && ad===d) {
+    fracState.score++;
+    document.getElementById('fr-score').textContent=fracState.score;
+    document.getElementById('fr-fb').innerHTML='<span class="win">✓ Simplified!</span>';
+    setTimeout(nextFrac,500);
+  } else {
+    document.getElementById('fr-fb').innerHTML=`<span class="lose">✗ Answer: ${n}/${d}</span>`;
+    setTimeout(nextFrac,800);
+  }
+}
+
+// ─── ORDER OF OPERATIONS ───
+let opsState = {};
+function startOrderOps() {
+  opsState = { score:0, total:0, level:1, streak:0 };
+  openGameModal('🔢','Order of Operations','PEMDAS · Type the exact answer',opsHTML());
+  nextOps();
+}
+
+function opsHTML() {
+  return `
+    <div class="game-score-row">
+      <div><div class="game-score-val" id="ops-score">0</div><div>Correct</div></div>
+      <div><div class="game-score-val" id="ops-level">1</div><div>Level</div></div>
+      <div><div class="game-score-val" id="ops-streak">0</div><div>Streak</div></div>
+    </div>
+    <div class="game-question" id="ops-q" style="font-size:24px;letter-spacing:0;">...</div>
+    <input class="game-input" id="ops-ans" type="number" placeholder="Your answer" oninput="checkOps()">
+    <div class="game-feedback" id="ops-fb"></div>
+    <div style="font-family:var(--font-mono);font-size:10px;color:var(--text-dim);text-align:center;letter-spacing:1px;">P → E → MD → AS</div>
+  `;
+}
+
+const OPS_PROBLEMS = [
+  // Level 1
+  [()=>{ const a=r(2,9),b=r(2,6),c=r(1,5); return {q:`${a} + ${b} × ${c}`, ans:a+b*c}; }],
+  [()=>{ const a=r(2,8),b=r(2,6),c=r(1,4); return {q:`(${a} + ${b}) × ${c}`, ans:(a+b)*c}; }],
+  // Level 2
+  [()=>{ const a=r(2,6),b=r(2,4),c=r(1,5),d=r(1,4); return {q:`${a} × ${b} + ${c} × ${d}`, ans:a*b+c*d}; }],
+  [()=>{ const a=r(2,8),b=r(1,5); return {q:`${a}² − ${b}`, ans:a*a-b}; }],
+  // Level 3
+  [()=>{ const a=r(2,5),b=r(1,4),c=r(2,5),d=r(1,3); return {q:`(${a} + ${b})² − ${c} × ${d}`, ans:(a+b)**2-c*d}; }],
+  [()=>{ const a=r(2,6),b=r(1,4),c=r(2,4); return {q:`${a} × (${b} + ${c}²)`, ans:a*(b+c*c)}; }],
+];
+
+function r(lo,hi){ return lo+Math.floor(Math.random()*(hi-lo+1)); }
+
+function nextOps() {
+  const pool = opsState.level===1 ? OPS_PROBLEMS.slice(0,2) :
+               opsState.level===2 ? OPS_PROBLEMS.slice(2,4) :
+               OPS_PROBLEMS.slice(4);
+  const fn = pool[Math.floor(Math.random()*pool.length)][0];
+  const prob = fn();
+  opsState.q = prob;
+  const el=document.getElementById('ops-q'); if(el) el.textContent=prob.q+' = ?';
+  const ai=document.getElementById('ops-ans'); if(ai){ai.value='';ai.classList.remove('correct','wrong');}
+  document.getElementById('ops-fb').innerHTML='';
+}
+
+function checkOps() {
+  const val=parseInt(document.getElementById('ops-ans')?.value);
+  if(isNaN(val)) return;
+  if(val===opsState.q.ans) {
+    opsState.score++; opsState.streak++;
+    if(opsState.streak%4===0&&opsState.level<3) { opsState.level++; document.getElementById('ops-level').textContent=opsState.level; }
+    document.getElementById('ops-score').textContent=opsState.score;
+    document.getElementById('ops-streak').textContent=opsState.streak;
+    document.getElementById('ops-fb').innerHTML='<span class="win">✓ Correct!</span>';
+    document.getElementById('ops-ans')?.classList.add('correct');
+    setTimeout(nextOps,500);
+  } else if(String(val).length>=String(opsState.q.ans).length+1 || (val!==0 && String(val)!==String(opsState.q.ans).slice(0,String(val).length))) {
+    opsState.streak=0;
+    document.getElementById('ops-fb').innerHTML=`<span class="lose">✗ Answer: ${opsState.q.ans}</span>`;
+    document.getElementById('ops-ans')?.classList.add('wrong');
+    document.getElementById('ops-streak').textContent=0;
+    setTimeout(nextOps,900);
+  }
+}
+
+// ═══════════════════════════════════════════
+//  ADMIN
+// ═══════════════════════════════════════════
+function renderAdmin() {
+  renderCourseTable(); renderUnitTable(); renderResTable(); renderAnnTable();
+  syncAdminSelects();
+}
+
+function switchAdminTab(tab,el) {
+  ['courses','units','resources','announcements'].forEach(t=> document.getElementById('adm-'+t).style.display=t===tab?'block':'none');
+  document.querySelectorAll('#page-admin .tab-bar .tab').forEach(t=>t.classList.remove('active'));
+  el.classList.add('active');
+  if(tab==='units'||tab==='resources') syncAdminSelects();
+}
+
+function syncAdminSelects() {
+  ['a-unit-course','a-res-course'].forEach(id=>{
+    const el=document.getElementById(id); if(!el) return;
+    el.innerHTML=S.courses.map(c=>`<option value="${c.id}">${esc(c.name)}</option>`).join('');
+  });
+  syncResUnit();
+}
+
+function syncResUnit() {
+  const clsId=document.getElementById('a-res-course')?.value;
+  const el=document.getElementById('a-res-unit'); if(!el) return;
+  el.innerHTML=S.units.filter(u=>u.courseId===clsId).map(u=>`<option value="${u.id}">Unit ${u.num}: ${esc(u.name)}</option>`).join('');
+}
+
+function addCourse() {
+  const name=v('a-cls-name'), code=v('a-cls-code'), icon=v('a-cls-icon')||'∑', color=v('a-cls-color'), desc=v('a-cls-desc');
+  if(!name||!code) return toast('Name and code required');
+  S.courses.push({id:'c'+Date.now(), name, code, icon, color, desc});
+  save(S); renderCourseTable(); buildSidebarNav(); renderHome(); clear('a-cls-name','a-cls-code','a-cls-icon','a-cls-desc'); toast('✓ Course added');
+}
+
+function delCourse(id) {
+  if(!confirm('Delete this course and all its data?')) return;
+  S.courses=S.courses.filter(c=>c.id!==id);
+  S.units=S.units.filter(u=>u.courseId!==id);
+  S.resources=S.resources.filter(r=>r.courseId!==id);
+  save(S); renderAdmin(); buildSidebarNav(); toast('Course deleted');
+}
+
+function renderCourseTable() {
+  document.getElementById('a-cls-table').innerHTML=S.courses.map(c=>`
+    <tr><td><strong style="color:var(--text-on-navy)">${esc(c.name)}</strong></td>
+    <td style="font-family:var(--font-mono);font-size:11px;">${esc(c.code)}</td>
+    <td>${S.units.filter(u=>u.courseId===c.id).length}</td>
+    <td><button class="btn-danger" onclick="delCourse('${c.id}')">Delete</button></td></tr>
+  `).join('')||noRowsHTML(4);
+}
+
+function addUnit() {
+  const courseId=v('a-unit-course'), num=parseInt(v('a-unit-num'))||1, name=v('a-unit-name'), icon=v('a-unit-icon')||'◈', desc=v('a-unit-desc');
+  if(!courseId||!name) return toast('Course and name required');
+  S.units.push({id:'u'+Date.now(), courseId, num, name, icon, desc});
+  save(S); renderUnitTable(); clear('a-unit-name','a-unit-icon','a-unit-desc'); toast('✓ Unit added');
+}
+
+function delUnit(id) {
+  S.units=S.units.filter(u=>u.id!==id);
+  S.resources=S.resources.filter(r=>r.unitId!==id);
+  save(S); renderAdmin(); toast('Unit deleted');
+}
+
+function renderUnitTable() {
+  document.getElementById('a-unit-table').innerHTML=S.units.map(u=>{
+    const c=S.courses.find(x=>x.id===u.courseId);
+    return `<tr><td style="color:var(--text-muted)">${esc(c?.name||'?')}</td><td style="font-family:var(--font-mono)">${u.num}</td><td>${esc(u.name)}</td><td>${S.resources.filter(r=>r.unitId===u.id).length}</td><td><button class="btn-danger" onclick="delUnit('${u.id}')">Delete</button></td></tr>`;
+  }).join('')||noRowsHTML(5);
+}
+
+function addResource() {
+  const courseId=v('a-res-course'), unitId=v('a-res-unit'), type=v('a-res-type'), title=v('a-res-title'), content=v('a-res-content');
+  if(!courseId||!unitId||!title||!content) return toast('All fields required');
+  S.resources.push({id:'r'+Date.now(), courseId, unitId, type, title, content});
+  save(S); renderResTable(); clear('a-res-title','a-res-content'); toast('✓ Resource added');
+}
+
+function delResource(id) {
+  S.resources=S.resources.filter(r=>r.id!==id);
+  save(S); renderResTable(); toast('Resource deleted');
+}
+
+const TYPE_LABEL={notes:'📝 Notes', video:'🎥 Video', guide:'📖 Guide', practice:'✏ Practice'};
+
+function renderResTable() {
+  document.getElementById('a-res-table').innerHTML=S.resources.map(r=>{
+    const c=S.courses.find(x=>x.id===r.courseId);
+    const u=S.units.find(x=>x.id===r.unitId);
+    return `<tr><td style="font-size:12px;">${esc(c?.name||'?')}<br><span style="color:var(--text-dim)">Unit ${u?.num||'?'}: ${esc(u?.name||'')}</span></td>
+    <td>${TYPE_LABEL[r.type]||r.type}</td><td>${esc(r.title)}</td>
+    <td><button class="btn-danger" onclick="delResource('${r.id}')">Delete</button></td></tr>`;
+  }).join('')||noRowsHTML(4);
+}
+
+function addAnn() {
+  const title=v('a-ann-title'), body=v('a-ann-body');
+  if(!title||!body) return toast('Title and body required');
+  S.announcements.push({id:'a'+Date.now(), title, body, date:new Date().toLocaleDateString()});
+  save(S); renderAnnTable(); clear('a-ann-title','a-ann-body'); toast('✓ Posted');
+}
+
+function delAnn(id) {
+  S.announcements=S.announcements.filter(a=>a.id!==id);
+  save(S); renderAnnTable(); toast('Deleted');
+}
+
+function renderAnnTable() {
+  document.getElementById('a-ann-table').innerHTML=S.announcements.slice().reverse().map(a=>`
+    <tr><td>${esc(a.title)}</td><td style="font-family:var(--font-mono);font-size:10px;color:var(--text-dim)">${a.date}</td>
+    <td><button class="btn-danger" onclick="delAnn('${a.id}')">Delete</button></td></tr>
+  `).join('')||noRowsHTML(3);
+}
+
+function noRowsHTML(cols) {
+  return `<tr><td colspan="${cols}" style="text-align:center;color:var(--text-dim);padding:24px;">None yet</td></tr>`;
+}
+
+// ═══════════════════════════════════════════
+//  SIDEBAR
+// ═══════════════════════════════════════════
+function buildSidebarNav() {
+  const colorClass={slate:'c-slate',sage:'c-sage',lavender:'c-lavender',forest:'c-forest'};
+  const dotColor={slate:'var(--slate-light)',sage:'var(--sage)',lavender:'var(--lavender-light)',forest:'#7ec97a'};
+  document.getElementById('class-nav-items').innerHTML=S.courses.map(c=>`
+    <div class="nav-item" id="nav-class-${c.id}" onclick="navigate('class','${c.id}')">
+      <span class="nav-icon ${colorClass[c.color]||'c-slate'}" style="font-family:var(--font-mono);font-weight:600;">${esc(c.icon||'∑')}</span>
+      <span>${esc(c.name)}</span>
+      <div class="nav-dot" style="background:${dotColor[c.color]||dotColor.slate}"></div>
+    </div>
+  `).join('');
+}
+
+// ═══════════════════════════════════════════
+//  UTILS
+// ═══════════════════════════════════════════
+function esc(str) {
+  return String(str||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+function v(id) { return document.getElementById(id)?.value?.trim()||''; }
+function clear(...ids) { ids.forEach(id=>{ const el=document.getElementById(id); if(el) el.value=''; }); }
+
+let _toastTimer;
+function toast(msg) {
+  const el=document.getElementById('toast');
+  el.textContent=msg;
+  el.classList.add('show');
+  clearTimeout(_toastTimer);
+  _toastTimer=setTimeout(()=>el.classList.remove('show'),2800);
+}
+
+// ═══════════════════════════════════════════
+//  INIT
+// ═══════════════════════════════════════════
+buildSidebarNav();
+renderHome();
+</script>
+</body>
+</html>
